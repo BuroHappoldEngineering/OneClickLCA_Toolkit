@@ -16,6 +16,8 @@ https://oneclicklca.com/
  - Level(s) life-cycle carbon (EN15804 +A1)
  - LCA for LEED, US (TRACI)
 
+It also reads the LCA results workbook, the Excel workbook that turns One Click LCA line items into RICS results.
+
 ### Documentation
 For more information about functionality, currently supported types and known issues see [OneClickLCA_Toolkit wiki](https://github.com/BuroHappoldEngineering/OneClickLCA_Toolkit/wiki)
 
