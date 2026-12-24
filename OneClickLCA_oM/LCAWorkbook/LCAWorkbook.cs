@@ -27,7 +27,7 @@ using BH.oM.Quantities.Attributes;
 
 namespace BH.oM.Adapters.OneClickLCA
 {
-    [Description("The data read from an LCA results workbook: the project information, the One Click LCA line items and the groups of the building elements.")]
+    [Description("The data read from an LCA results workbook: the project information, the One Click LCA line items, the groups of the building elements and the uncertainty scores.")]
     public class LCAWorkbook : BHoMObject
     {
         /***************************************************/
@@ -41,7 +41,7 @@ namespace BH.oM.Adapters.OneClickLCA
         [Area]
         public virtual double GrossInternalArea { get; set; } = 0;
 
-        [Description("RIBA stage of the project.")]
+        [Description("RIBA stage of the project, used to find the contingency.")]
         public virtual int RIBAStage { get; set; } = 0;
 
         [Description("Building typology of the UK Net Zero Carbon Buildings Standard (NZCBS). Empty if not set in the workbook.")]
@@ -55,6 +55,24 @@ namespace BH.oM.Adapters.OneClickLCA
 
         [Description("The groups that each building element belongs to.")]
         public virtual List<BuildingElementMapping> ElementMappings { get; set; } = new List<BuildingElementMapping>();
+
+        [Description("The data quality labels given to the resources with the most carbon.")]
+        public virtual List<ResourceScore> ResourceScores { get; set; } = new List<ResourceScore>();
+
+        [Description("The points for each carbon data quality label.")]
+        public virtual List<CarbonDataScore> CarbonDataScores { get; set; } = new List<CarbonDataScore>();
+
+        [Description("The points for each quantities label.")]
+        public virtual Dictionary<string, double> QuantityScores { get; set; } = new Dictionary<string, double>();
+
+        [Description("The uncertainty factor for each range of the total carbon data score.")]
+        public virtual List<UncertaintyBand> CarbonDataBands { get; set; } = new List<UncertaintyBand>();
+
+        [Description("The uncertainty factor for each range of the total quantities score.")]
+        public virtual List<UncertaintyBand> QuantityBands { get; set; } = new List<UncertaintyBand>();
+
+        [Description("The contingency for each RIBA stage, where 0.1 is 10%.")]
+        public virtual Dictionary<int, double> Contingencies { get; set; } = new Dictionary<int, double>();
 
         /***************************************************/
     }

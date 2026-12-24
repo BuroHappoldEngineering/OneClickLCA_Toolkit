@@ -168,6 +168,8 @@ namespace BH.Tests.Adapters.OneClickLCA
             return new LCAWorkbook
             {
                 GrossInternalArea = 100,
+                RIBAStage = 2,
+                Contingencies = new Dictionary<int, double> { { 2, 0.15 } },
                 ElementMappings = new List<BuildingElementMapping>
                 {
                     new BuildingElementMapping { BuildingElement = "0", DetailedElement = "Not classified", BasicElement = "Not classified", BuildingPerformanceCategory = "Not included" },

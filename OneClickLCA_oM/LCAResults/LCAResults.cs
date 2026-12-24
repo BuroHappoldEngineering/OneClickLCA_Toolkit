@@ -41,6 +41,9 @@ namespace BH.oM.Adapters.OneClickLCA
         [Description("Whole life carbon (A-C), decarbonised.")]
         public virtual LCAScopeResult WholeLifeDecarbonised { get; set; } = new LCAScopeResult { Scope = LCAScope.WholeLifeDecarbonised };
 
+        [Description("The uncertainty factor used for the results with contingency.")]
+        public virtual LCAUncertainty Uncertainty { get; set; } = new LCAUncertainty();
+
         /***************************************************/
     }
 }

@@ -38,6 +38,12 @@ namespace BH.oM.Adapters.OneClickLCA
         [Description("Global warming potential per square metre of gross internal area, in kg CO2e/m2. NaN if the area is not known.")]
         public virtual double CarbonPerArea { get; set; } = double.NaN;
 
+        [Description("Global warming potential with contingency, in kg CO2e. NaN if there is no uncertainty factor.")]
+        public virtual double CarbonWithContingency { get; set; } = double.NaN;
+
+        [Description("Global warming potential with contingency per square metre of gross internal area, in kg CO2e/m2. NaN if the area or the uncertainty factor is not known.")]
+        public virtual double CarbonWithContingencyPerArea { get; set; } = double.NaN;
+
         /***************************************************/
     }
 }
