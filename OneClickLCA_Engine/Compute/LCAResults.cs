@@ -36,7 +36,7 @@ namespace BH.Engine.Adapters.OneClickLCA
         /***************************************************/
 
         [Description("Calculates the carbon results of a building from its One Click LCA line items, for upfront carbon and for whole life carbon with and without decarbonisation. \n" +
-            "The results have no contingency. Anything that cannot be counted is listed in the results and in a warning.")]
+            "The results are given without and with contingency. Anything that cannot be counted is listed in the results and in a warning.")]
         [Input("workbook", "The data of the LCA results workbook. It can be changed after it is read, to see the effect on the results.")]
         [Output("results", "The carbon results, in kg CO2e and in kg CO2e per square metre.")]
         public static LCAResults LCAResults(this LCAWorkbook workbook)
@@ -55,12 +55,14 @@ namespace BH.Engine.Adapters.OneClickLCA
                 .GroupBy(x => x.BuildingElement, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
 
+            LCAUncertainty uncertainty = workbook.LCAUncertainty();
             LCAResults results = new LCAResults
             {
                 Name = workbook.ProjectName,
-                Upfront = ScopeResult(workbook, mappings, LCAScope.Upfront),
-                WholeLife = ScopeResult(workbook, mappings, LCAScope.WholeLife),
-                WholeLifeDecarbonised = ScopeResult(workbook, mappings, LCAScope.WholeLifeDecarbonised)
+                Upfront = ScopeResult(workbook, mappings, uncertainty.Factor, LCAScope.Upfront),
+                WholeLife = ScopeResult(workbook, mappings, uncertainty.Factor, LCAScope.WholeLife),
+                WholeLifeDecarbonised = ScopeResult(workbook, mappings, uncertainty.Factor, LCAScope.WholeLifeDecarbonised),
+                Uncertainty = uncertainty
             };
 
             List<string> notCounted = results.Upfront.NotCounted
@@ -79,16 +81,24 @@ namespace BH.Engine.Adapters.OneClickLCA
         /**** Private Methods                           ****/
         /***************************************************/
 
-        private static LCAScopeResult ScopeResult(LCAWorkbook workbook, Dictionary<string, BuildingElementMapping> mappings, LCAScope scope)
+        private static LCAScopeResult ScopeResult(LCAWorkbook workbook, Dictionary<string, BuildingElementMapping> mappings, double uncertainty, LCAScope scope)
         {
+            double Carbon(LCALineItem item)
+            {
+                return scope == LCAScope.WholeLifeDecarbonised ? item.DecarbonisedCarbon : item.NonDecarbonisedCarbon;
+            }
+
             CarbonResult Result(string name, IEnumerable<LCALineItem> items)
             {
-                double carbon = items.Sum(x => scope == LCAScope.WholeLifeDecarbonised ? x.DecarbonisedCarbon : x.NonDecarbonisedCarbon);
+                double carbon = items.Sum(Carbon);
+                double withContingency = items.Sum(x => x.HasContingency() ? Carbon(x) * (1 + uncertainty) : Carbon(x));
                 return new CarbonResult
                 {
                     Name = name,
                     Carbon = carbon,
-                    CarbonPerArea = workbook.GrossInternalArea > 0 ? carbon / workbook.GrossInternalArea : double.NaN
+                    CarbonPerArea = workbook.GrossInternalArea > 0 ? carbon / workbook.GrossInternalArea : double.NaN,
+                    CarbonWithContingency = withContingency,
+                    CarbonWithContingencyPerArea = workbook.GrossInternalArea > 0 ? withContingency / workbook.GrossInternalArea : double.NaN
                 };
             }
 

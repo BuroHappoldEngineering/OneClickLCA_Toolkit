@@ -34,6 +34,8 @@ namespace BH.Tests.Adapters.OneClickLCA
     {
         private const string InfoSheet = "Input | Basic Info";
         private const string LineItemSheet = "Input | OneClick Results file";
+        private const string UncertaintySheet = "Input | Uncertainty factor";
+        private const string YearColumn = "EPD: year of data collection/ Generic data: reference year";
 
         private string m_Path = "";
 
@@ -96,6 +98,20 @@ namespace BH.Tests.Adapters.OneClickLCA
                 Assert.That(mapping.BasicElement, Is.EqualTo("Substructure"));
                 Assert.That(mapping.BuildingPerformanceCategory, Is.EqualTo("Structure"));
                 Assert.That(workbook.ElementMappings, Has.Count.EqualTo(3), "Grand Total is not a building element");
+
+                Assert.That(workbook.CarbonDataScores.Select(x => x.Label), Is.EqualTo(new[] { "Good", "Poor" }));
+                Assert.That(workbook.CarbonDataScores[0].ReferenceYear, Is.EqualTo(6));
+                Assert.That(workbook.CarbonDataScores[0].Verification, Is.EqualTo(4));
+                Assert.That(workbook.QuantityScores, Is.EqualTo(new Dictionary<string, double> { { "Very good", 0 }, { "Good", 1 } }));
+                Assert.That(workbook.QuantityBands.Select(x => x.Factor), Is.EqualTo(new[] { 0, 0.01 }));
+                Assert.That(workbook.CarbonDataBands.Select(x => x.MinimumScore), Is.EqualTo(new[] { 0.0, 10 }));
+                Assert.That(workbook.Contingencies, Is.EqualTo(new Dictionary<int, double> { { 2, 0.15 }, { 3, 0.06 } }));
+
+                ResourceScore score = workbook.ResourceScores.Single();
+                Assert.That(score.Resource, Is.EqualTo("Concrete X"));
+                Assert.That(score.Geography, Is.EqualTo("Good"), "The label is read, not the points further right");
+                Assert.That(score.Verification, Is.EqualTo("Poor"));
+                Assert.That(score.Quantities, Is.EqualTo("Very good"));
             });
         }
 
@@ -115,6 +131,7 @@ namespace BH.Tests.Adapters.OneClickLCA
         [TestCase(InfoSheet)]
         [TestCase(LineItemSheet)]
         [TestCase("Lists")]
+        [TestCase(UncertaintySheet)]
         public void Convert_MissingSheet_NamesTheSheet(string sheet)
         {
             Dictionary<string, List<object?[]>> sheets = Sheets();
@@ -129,6 +146,8 @@ namespace BH.Tests.Adapters.OneClickLCA
         [TestCase(InfoSheet, "GIA")]
         [TestCase(LineItemSheet, "Building element")]
         [TestCase("Lists", "BPD")]
+        [TestCase("Lists", "QUL score")]
+        [TestCase(UncertaintySheet, "Scoring")]
         public void Convert_MissingColumn_NamesTheColumn(string sheet, string column)
         {
             Dictionary<string, List<object?[]>> sheets = Sheets();
@@ -266,15 +285,30 @@ namespace BH.Tests.Adapters.OneClickLCA
                     new object?[] { "A4", "Concrete X", 5.5, "m3", 20, 30, "1.Substructure", "Concrete" },
                     new object?[] { "A4", null, null, null, 120, 230, "1.Substructure", null }
                 },
+                [UncertaintySheet] = new List<object?[]>
+                {
+                    new object?[] { "EPD", "Ranking", "Geography", "Technology", "Product specificity", YearColumn, "Granularity", "Verification", "Geography" },
+                    new object?[] { "Concrete X", 1, "Good", "Good", "Poor", "Good", "Good", "Poor", 7 },
+                    new object?[] { null },
+                    new object?[] { "EPD", "Ranking", "Scoring" },
+                    new object?[] { "Concrete X", 1, "Very good" }
+                },
                 ["Another sheet"] = new List<object?[]> { new object?[] { "Not needed" } },
                 ["Lists"] = new List<object?[]>
                 {
-                    new object?[] { null, "Geography" },
-                    new object?[] { "RICSv2", "Detailed", "Basic", "BPD" },
-                    new object?[] { 0, "Not classified", "Not classified", "Not included" },
-                    new object?[] { "1.Substructure", "1.Substructure", "Substructure", "Structure" },
-                    new object?[] { "Not classified", "Not classified", "Not classified", "Not included" },
-                    new object?[] { "Grand Total", "Grand Total", "Grand Total", "Grand Total" }
+                    new object?[] { null, null, null, null, null, "Geography", "Technology", "Product specificity", YearColumn, "Granularity", "Verification", "RIBA Stage", "Contingency factor" },
+                    new object?[] { "RICSv2", "Detailed", "Basic", "BPD", "Good", 7, 4, 5, 6, 4, 4 },
+                    new object?[] { 0, "Not classified", "Not classified", "Not included", "Poor", 2, 1, 2, 2, 2, 0, 2, 0.15 },
+                    new object?[] { "1.Substructure", "1.Substructure", "Substructure", "Structure", null, null, null, null, null, null, null, 3, 0.06 },
+                    new object?[] { "Not classified", "Not classified", "Not classified", "Not included", null, "QUL score" },
+                    new object?[] { "Grand Total", "Grand Total", "Grand Total", "Grand Total", "Very good", 0 },
+                    new object?[] { null, null, null, null, "Good", 1 },
+                    new object?[] { null, null, null, null, "Quantities uncertainty factors" },
+                    new object?[] { null, null, null, null, 0, 0.5, 0 },
+                    new object?[] { null, null, null, null, 0.5, 1, 0.01 },
+                    new object?[] { null, null, null, null, "Carbon data uncertainty factors" },
+                    new object?[] { null, null, null, null, 0, 10, 0.07 },
+                    new object?[] { null, null, null, null, 10, 15, 0.06 }
                 }
             };
         }

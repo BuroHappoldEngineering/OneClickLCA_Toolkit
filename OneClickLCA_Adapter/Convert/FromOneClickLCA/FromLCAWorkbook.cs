@@ -39,7 +39,7 @@ namespace BH.Adapter.OneClickLCA
 
         public static readonly IReadOnlyList<string> LCAWorkbookSheets = new List<string>
         {
-            m_InfoSheet, m_LineItemSheet, m_ListsSheet
+            m_InfoSheet, m_LineItemSheet, m_ListsSheet, m_UncertaintySheet
         };
 
         /***************************************************/
@@ -65,6 +65,8 @@ namespace BH.Adapter.OneClickLCA
             ReadProjectInfo(workbook, Rows(m_InfoSheet), problems);
             ReadLineItems(workbook, Rows(m_LineItemSheet), problems);
             ReadElementMappings(workbook, Rows(m_ListsSheet), problems);
+            ReadUncertaintyTables(workbook, Rows(m_ListsSheet), problems);
+            ReadResourceScores(workbook, Rows(m_UncertaintySheet), problems);
 
             if (problems.Count == 0 && workbook.LineItems.Count == 0)
                 problems.Add($"sheet '{m_LineItemSheet}' has no line items");
